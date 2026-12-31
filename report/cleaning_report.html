@@ -61,15 +61,17 @@ and 96.3% have both dates, so the time to close can be measured on
 322,344 rows after cleaning.</li>
 <li>The median request closes in 6.0 hours, but the mean is
 154 hours. The average is twenty-five times the median, which means a long
-tail rather than a slow service: 64% close within a day and
-5.6% take more than a month.</li>
+tail rather than a slow service. Of the 322,344 requests that carry a usable close date,
+64% closed within a day and 5.6% took more than a
+month.</li>
 <li>Speed is set by what was reported, not by who reports it. NYPD handles
 163,034 requests with a median of 1.5 hours and
 99.5% closed within a day, while DOHMH runs at
 384.1 hours and 1.1%.</li>
 <li>The channel looks like the story and is not: by raw median a phone report takes
 48.8 hours and an app report 2.1. Compare the same
-complaint type across channels and the gap collapses - see section 5.</li>
+complaint type across channels and the difference is at most 0.2 hours
+across the four types that arrive through all three - see section 5.</li>
 <li>The cleaning changes the headline median by 0.1 hours, from
 5.9 to 6.0. It changes the counts, the
 tail and the per-borough totals, which is where the errors were hiding.</li>
@@ -135,51 +137,63 @@ it is closed. Housing, sanitation and health conditions are a different job - an
 work order - and they take days or weeks.</p>
 <table>
 <thead><tr><th>Complaint type</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th><th class="num">Within 7 days</th></tr></thead>
-<tbody><tr><td>Illegal Parking</td><td class="num">56,689</td><td class="num">1.6</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>Noise - Residential</td><td class="num">34,039</td><td class="num">1.4</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>Noise - Street/Sidewalk</td><td class="num">23,790</td><td class="num">1.4</td><td class="num">99.6%</td><td class="num">100.0%</td></tr><tr><td>Blocked Driveway</td><td class="num">16,688</td><td class="num">1.9</td><td class="num">99.4%</td><td class="num">100.0%</td></tr><tr><td>Unsanitary Condition</td><td class="num">11,513</td><td class="num">179.1</td><td class="num">1.8%</td><td class="num">45.2%</td></tr><tr><td>Street Condition</td><td class="num">10,852</td><td class="num">29.1</td><td class="num">42.4%</td><td class="num">80.4%</td></tr><tr><td>Water System</td><td class="num">8,781</td><td class="num">4.0</td><td class="num">71.0%</td><td class="num">91.4%</td></tr><tr><td>Damaged Tree</td><td class="num">7,592</td><td class="num">69.3</td><td class="num">20.2%</td><td class="num">57.6%</td></tr><tr><td>Abandoned Vehicle</td><td class="num">6,834</td><td class="num">2.8</td><td class="num">98.2%</td><td class="num">100.0%</td></tr><tr><td>Dirty Condition</td><td class="num">6,621</td><td class="num">23.9</td><td class="num">49.3%</td><td class="num">95.7%</td></tr><tr><td>Plumbing</td><td class="num">6,500</td><td class="num">172.7</td><td class="num">5.0%</td><td class="num">48.1%</td></tr><tr><td>Noise - Vehicle</td><td class="num">6,024</td><td class="num">1.2</td><td class="num">99.8%</td><td class="num">100.0%</td></tr></tbody>
+<tbody><tr><td>Illegal Parking</td><td class="num">56,689</td><td class="num">1.6</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>Noise - Residential</td><td class="num">34,039</td><td class="num">1.4</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>Noise - Street/Sidewalk</td><td class="num">23,790</td><td class="num">1.4</td><td class="num">99.6%</td><td class="num">100.0%</td></tr><tr><td>Blocked Driveway</td><td class="num">16,688</td><td class="num">1.9</td><td class="num">99.4%</td><td class="num">100.0%</td></tr><tr><td>Unsanitary Condition</td><td class="num">11,513</td><td class="num">179.1</td><td class="num">1.9%</td><td class="num">46.4%</td></tr><tr><td>Street Condition</td><td class="num">10,852</td><td class="num">29.1</td><td class="num">44.4%</td><td class="num">84.2%</td></tr><tr><td>Water System</td><td class="num">8,781</td><td class="num">4.0</td><td class="num">71.6%</td><td class="num">92.2%</td></tr><tr><td>Damaged Tree</td><td class="num">7,592</td><td class="num">69.3</td><td class="num">23.5%</td><td class="num">66.8%</td></tr><tr><td>Abandoned Vehicle</td><td class="num">6,834</td><td class="num">2.8</td><td class="num">98.2%</td><td class="num">100.0%</td></tr><tr><td>Dirty Condition</td><td class="num">6,621</td><td class="num">23.9</td><td class="num">50.2%</td><td class="num">97.4%</td></tr><tr><td>Plumbing</td><td class="num">6,500</td><td class="num">172.7</td><td class="num">5.1%</td><td class="num">49.2%</td></tr><tr><td>Noise - Vehicle</td><td class="num">6,024</td><td class="num">1.2</td><td class="num">99.8%</td><td class="num">100.0%</td></tr></tbody>
 </table>
+<p class="meta">Shares are of the requests in each row that have a usable close date, not of every request:
+an open request has no time to close, and counting it as a failure would turn a speed measure into a
+backlog measure.</p>
 <p>Unsanitary Condition is the slowest of the high-volume types:
 11,513 requests, a median of 179.1 hours and only
-1.8% closed within a day. It is also the type where a fast close would be a
+1.9% closed within a day. It is also the type where a fast close would be a
 warning sign rather than a success.</p>
 <figure><img src="../charts/chart_03_agency_24h.png" alt="chart_03_agency_24h.png"><figcaption>Figure 4: Share closed within 24 hours, agencies by volume.</figcaption></figure>
 <table>
 <thead><tr><th>Agency</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th><th class="num">Within 7 days</th></tr></thead>
-<tbody><tr><td>NYPD</td><td class="num">163,034</td><td class="num">1.5</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>HPD</td><td class="num">46,775</td><td class="num">161.4</td><td class="num">6.1%</td><td class="num">50.4%</td></tr><tr><td>DSNY</td><td class="num">28,667</td><td class="num">30.1</td><td class="num">38.3%</td><td class="num">91.7%</td></tr><tr><td>DOT</td><td class="num">24,010</td><td class="num">49.1</td><td class="num">37.4%</td><td class="num">64.9%</td></tr><tr><td>DPR</td><td class="num">21,532</td><td class="num">164.9</td><td class="num">16.2%</td><td class="num">36.1%</td></tr><tr><td>DEP</td><td class="num">20,602</td><td class="num">21.2</td><td class="num">53.0%</td><td class="num">85.3%</td></tr><tr><td>DOB</td><td class="num">10,340</td><td class="num">148.7</td><td class="num">22.8%</td><td class="num">51.7%</td></tr><tr><td>DOHMH</td><td class="num">7,931</td><td class="num">384.1</td><td class="num">1.1%</td><td class="num">31.4%</td></tr><tr><td>DHS</td><td class="num">5,462</td><td class="num">5.7</td><td class="num">81.9%</td><td class="num">89.0%</td></tr><tr><td>TLC</td><td class="num">3,572</td><td class="num">163.9</td><td class="num">3.0%</td><td class="num">17.1%</td></tr></tbody>
+<tbody><tr><td>NYPD</td><td class="num">163,034</td><td class="num">1.5</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>HPD</td><td class="num">46,775</td><td class="num">161.4</td><td class="num">6.3%</td><td class="num">51.5%</td></tr><tr><td>DSNY</td><td class="num">28,667</td><td class="num">30.1</td><td class="num">39.0%</td><td class="num">93.2%</td></tr><tr><td>DOT</td><td class="num">24,010</td><td class="num">49.1</td><td class="num">39.0%</td><td class="num">67.6%</td></tr><tr><td>DPR</td><td class="num">21,532</td><td class="num">164.9</td><td class="num">22.6%</td><td class="num">50.4%</td></tr><tr><td>DEP</td><td class="num">20,602</td><td class="num">21.2</td><td class="num">53.9%</td><td class="num">86.8%</td></tr><tr><td>DOB</td><td class="num">10,340</td><td class="num">148.7</td><td class="num">22.8%</td><td class="num">51.7%</td></tr><tr><td>DOHMH</td><td class="num">7,931</td><td class="num">384.1</td><td class="num">1.1%</td><td class="num">32.4%</td></tr><tr><td>DHS</td><td class="num">5,462</td><td class="num">5.7</td><td class="num">88.2%</td><td class="num">95.8%</td></tr><tr><td>TLC</td><td class="num">3,572</td><td class="num">163.9</td><td class="num">9.2%</td><td class="num">52.7%</td></tr></tbody>
 </table>
+<p class="meta">Same base as the previous table. The agencies with a long tail - HPD, DPR, DOHMH - are the
+ones with the most requests still waiting on a close date.</p>
 <p class="meta">14 agencies appear in the file and 178 distinct
 complaint types, which is why the agency table and the type table tell the same story from two sides.</p>
 
 <h2>5. The channel gap is a composition effect</h2>
 <table>
 <thead><tr><th>Channel</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th></tr></thead>
-<tbody><tr><td>Online</td><td class="num">154,845</td><td class="num">4.0</td><td class="num">66.8%</td></tr><tr><td>Phone</td><td class="num">79,166</td><td class="num">48.8</td><td class="num">37.6%</td></tr><tr><td>Mobile</td><td class="num">71,124</td><td class="num">2.1</td><td class="num">88.0%</td></tr><tr><td>Unknown</td><td class="num">29,309</td><td class="num">46.3</td><td class="num">37.4%</td></tr><tr><td>Other</td><td class="num">444</td><td class="num">284.0</td><td class="num">23.2%</td></tr></tbody>
+<tbody><tr><td>Online</td><td class="num">154,845</td><td class="num">4.0</td><td class="num">68.8%</td></tr><tr><td>Phone</td><td class="num">79,166</td><td class="num">48.8</td><td class="num">40.0%</td></tr><tr><td>Mobile</td><td class="num">71,124</td><td class="num">2.1</td><td class="num">89.6%</td></tr><tr><td>Unknown</td><td class="num">29,309</td><td class="num">46.3</td><td class="num">39.9%</td></tr><tr><td>Other</td><td class="num">444</td><td class="num">284.0</td><td class="num">31.6%</td></tr></tbody>
 </table>
+<p class="meta">Medians and shares cover the requests with a usable close date; the UNKNOWN channel row is
+mostly requests with no close date at all.</p>
 <p>Read on its own, that table says a request filed by phone takes 48.8 hours
 and one filed in the app takes 2.1. It is the kind of number that gets a
 presentation slide and a project to move callers to the app.</p>
 <p>It does not survive the obvious control. Inside the same complaint type the three channels land within
-about half an hour of each other, and for the slow types the phone is not slower at all:</p>
+0.2 hours of each other for the four high-volume
+types that receive reports through all three, and the two slow types take no app
+reports at all,
+so there the phone can only be compared with online:</p>
 <table>
 <thead><tr><th>Complaint type</th><th class="num">Phone</th><th class="num">Online</th><th class="num">Mobile</th></tr></thead>
-<tbody><tr><td>Blocked Driveway</td><td class="num">2.0</td><td class="num">1.8</td><td class="num">1.9</td></tr><tr><td>Illegal Parking</td><td class="num">1.7</td><td class="num">1.6</td><td class="num">1.7</td></tr><tr><td>Noise - Residential</td><td class="num">1.3</td><td class="num">1.4</td><td class="num">1.5</td></tr><tr><td>Noise - Street/Sidewalk</td><td class="num">1.3</td><td class="num">1.3</td><td class="num">1.4</td></tr><tr><td>Street Condition</td><td class="num">91.9</td><td class="num">105.7</td><td class="num">nan</td></tr><tr><td>Unsanitary Condition</td><td class="num">172.0</td><td class="num">190.6</td><td class="num">nan</td></tr></tbody>
+<tbody><tr><td>Blocked Driveway</td><td class="num">2.0</td><td class="num">1.8</td><td class="num">1.9</td></tr><tr><td>Illegal Parking</td><td class="num">1.7</td><td class="num">1.6</td><td class="num">1.7</td></tr><tr><td>Noise - Residential</td><td class="num">1.3</td><td class="num">1.4</td><td class="num">1.5</td></tr><tr><td>Noise - Street/Sidewalk</td><td class="num">1.3</td><td class="num">1.3</td><td class="num">1.4</td></tr><tr><td>Street Condition</td><td class="num">91.9</td><td class="num">105.7</td><td class="num">&mdash;</td></tr><tr><td>Unsanitary Condition</td><td class="num">172.0</td><td class="num">190.6</td><td class="num">&mdash;</td></tr></tbody>
 </table>
-<figure><img src="../charts/chart_07_channel_same_type.png" alt="chart_07_channel_same_type.png"><figcaption>Figure 5: Median hours to close by channel, within the same complaint type.</figcaption></figure>
-<p>The largest gap inside a single type is
-Unsanitary Condition: 172.0 hours by phone against 190.6 online.
-The raw gap comes from what people phone in, not from the phone: calls lean towards housing and health
-conditions, the app towards parking and noise. Fixing the channel would fix nothing.</p>
+<figure><img src="../charts/chart_07_channel_same_type.png" alt="chart_07_channel_same_type.png"><figcaption>Figure 5: Median hours to close by channel for the four high-volume types that receive reports through all three channels. The two slow types take no app reports and are compared in the text.</figcaption></figure>
+<p>On the two slow types the phone is not slower at all: Street Condition closes in 91.9 hours by phone against 105.7 online, 13.8 hours faster; Unsanitary Condition closes in 172.0 hours by phone against 190.6 online, 18.6 hours faster. The raw gap comes from what
+people phone in, not from the phone. Calls lean towards housing and health conditions, the app towards
+parking and noise, and the two populations close on completely different clocks. Fixing the channel would
+fix nothing.</p>
 
 <h2>6. Where the requests are</h2>
 <figure><img src="../charts/chart_04_borough_hours.png" alt="chart_04_borough_hours.png"><figcaption>Figure 6: Median hours to close by borough.</figcaption></figure>
 <table>
 <thead><tr><th>Borough</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th></tr></thead>
-<tbody><tr><td>Brooklyn</td><td class="num">104,540</td><td class="num">5.5</td><td class="num">61.3%</td></tr><tr><td>Queens</td><td class="num">89,399</td><td class="num">4.9</td><td class="num">66.4%</td></tr><tr><td>Bronx</td><td class="num">63,956</td><td class="num">7.6</td><td class="num">60.7%</td></tr><tr><td>Manhattan</td><td class="num">63,462</td><td class="num">6.3</td><td class="num">58.6%</td></tr><tr><td>Staten Island</td><td class="num">13,136</td><td class="num">14.2</td><td class="num">55.0%</td></tr><tr><td>Unknown</td><td class="num">395</td><td class="num">93.5</td><td class="num">23.8%</td></tr></tbody>
+<tbody><tr><td>Brooklyn</td><td class="num">104,540</td><td class="num">5.5</td><td class="num">63.5%</td></tr><tr><td>Queens</td><td class="num">89,399</td><td class="num">4.9</td><td class="num">70.0%</td></tr><tr><td>Bronx</td><td class="num">63,956</td><td class="num">7.6</td><td class="num">61.8%</td></tr><tr><td>Manhattan</td><td class="num">63,462</td><td class="num">6.3</td><td class="num">61.2%</td></tr><tr><td>Staten Island</td><td class="num">13,136</td><td class="num">14.2</td><td class="num">57.1%</td></tr><tr><td>Unknown</td><td class="num">395</td><td class="num">93.5</td><td class="num">30.9%</td></tr></tbody>
 </table>
 <p>The four large boroughs sit between 4.9
-and 14.2 hours at the
-median, a gap small enough to be explained by the mix of complaint types rather than by borough
-performance. Staten Island is slower at the median, and its volume is a sixth of Brooklyn's, so the same
-inspection capacity covers more distance.</p>
+and 7.6
+hours at the median, a spread small enough to be explained by the mix of complaint types rather than by
+borough performance. Staten Island is slower at
+14.2 hours on a
+sixth of Brooklyn's volume, so the same inspection capacity covers more distance. The 395 requests with no
+usable borough are left out of the chart and kept in the table.</p>
 <figure><img src="../charts/chart_05_distribution.png" alt="chart_05_distribution.png"><figcaption>Figure 7: Distribution of time to close, log scale.</figcaption></figure>
 
 <h2>7. What I would do with this</h2>
