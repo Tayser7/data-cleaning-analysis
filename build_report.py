@@ -77,6 +77,8 @@ def build_html() -> str:
     by_channel = s["by_channel"]
     same_type = s["channel_same_type"]
     mess = s["mess_effect"]
+    gap = s["channel_gap"]
+    words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 
     fast_agency = max(by_agency, key=lambda r: r["share_24h"])
     slow_agency = min((r for r in by_agency if r["requests"] > 5000), key=lambda r: r["share_24h"])
@@ -95,7 +97,12 @@ def build_html() -> str:
         if ratio(r, "median_hours_phone") == ratio(r, "median_hours_phone")
         and ratio(r, "median_hours_online") == ratio(r, "median_hours_online")
     ]
-    biggest_gap = max(gaps, key=lambda g: abs(g[1] - g[2])) if gaps else None
+    slow_rows = gap["slow_phone_minus_online_hours"]
+    slow_sentence = "; ".join(
+        f"{title_case(row['type'])} closes in {num(row['phone'], 1)} hours by phone against "
+        f"{num(row['online'], 1)} online, {num(abs(row['difference']), 1)} hours faster"
+        for row in slow_rows
+    )
 
     quality_rows = "".join(
         f'<tr><td>{row["Check"]}</td><td class="num">{row["Raw file"]}</td>'
@@ -128,7 +135,7 @@ def build_html() -> str:
         f'<tr><td>{title_case(r["complaint_type_clean"])}</td>'
         f'<td class="num">{num(ratio(r, "median_hours_phone"), 1)}</td>'
         f'<td class="num">{num(ratio(r, "median_hours_online"), 1)}</td>'
-        f'<td class="num">{num(ratio(r, "median_hours_mobile"), 1)}</td></tr>'
+        f'<td class="num">{num(ratio(r, "median_hours_mobile"), 1) if ratio(r, "median_hours_mobile") == ratio(r, "median_hours_mobile") else "&mdash;"}</td></tr>'
         for r in same_type
     )
 
@@ -162,15 +169,17 @@ and {pct(k["with_duration_pct"])} have both dates, so the time to close can be m
 {mess["clean_rows"]:,} rows after cleaning.</li>
 <li>The median request closes in {num(k["median_hours_to_close"], 1)} hours, but the mean is
 {num(k["mean_hours_to_close"], 0)} hours. The average is twenty-five times the median, which means a long
-tail rather than a slow service: {pct(k["share_24h_pct"], 0)} close within a day and
-{pct(k["share_over_30d_pct"])} take more than a month.</li>
+tail rather than a slow service. Of the {mess["clean_rows"]:,} requests that carry a usable close date,
+{pct(k["share_24h_pct"], 0)} closed within a day and {pct(k["share_over_30d_pct"])} took more than a
+month.</li>
 <li>Speed is set by what was reported, not by who reports it. {fast_agency["agency_clean"]} handles
 {fast_agency["requests"]:,} requests with a median of {num(fast_agency["median_hours"], 1)} hours and
 {pct(fast_agency["share_24h"])} closed within a day, while {slow_agency["agency_clean"]} runs at
 {num(slow_agency["median_hours"], 1)} hours and {pct(slow_agency["share_24h"])}.</li>
 <li>The channel looks like the story and is not: by raw median a phone report takes
 {num(phone["median_hours"], 1)} hours and an app report {num(mobile["median_hours"], 1)}. Compare the same
-complaint type across channels and the gap collapses - see section 5.</li>
+complaint type across channels and the difference is at most {num(gap["fast_max_spread_hours"], 1)} hours
+across the {words[gap["fast_types"]]} types that arrive through all three - see section 5.</li>
 <li>The cleaning changes the headline median by {num(abs(mess["difference_hours"]), 1)} hours, from
 {num(mess["naive_median_hours"], 1)} to {num(mess["clean_median_hours"], 1)}. It changes the counts, the
 tail and the per-borough totals, which is where the errors were hiding.</li>
@@ -238,6 +247,9 @@ work order - and they take days or weeks.</p>
 <thead><tr><th>Complaint type</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th><th class="num">Within 7 days</th></tr></thead>
 <tbody>{type_rows}</tbody>
 </table>
+<p class="meta">Shares are of the requests in each row that have a usable close date, not of every request:
+an open request has no time to close, and counting it as a failure would turn a speed measure into a
+backlog measure.</p>
 <p>{title_case(slowest_type["complaint_type_clean"])} is the slowest of the high-volume types:
 {slowest_type["requests"]:,} requests, a median of {num(slowest_type["median_hours"], 1)} hours and only
 {pct(slowest_type["share_24h"])} closed within a day. It is also the type where a fast close would be a
@@ -247,6 +259,8 @@ warning sign rather than a success.</p>
 <thead><tr><th>Agency</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th><th class="num">Within 7 days</th></tr></thead>
 <tbody>{agency_rows}</tbody>
 </table>
+<p class="meta">Same base as the previous table. The agencies with a long tail - HPD, DPR, DOHMH - are the
+ones with the most requests still waiting on a close date.</p>
 <p class="meta">{k["agencies"]} agencies appear in the file and {k["distinct_complaint_types"]} distinct
 complaint types, which is why the agency table and the type table tell the same story from two sides.</p>
 
@@ -255,20 +269,27 @@ complaint types, which is why the agency table and the type table tell the same 
 <thead><tr><th>Channel</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th></tr></thead>
 <tbody>{channel_rows}</tbody>
 </table>
+<p class="meta">Medians and shares cover the requests with a usable close date; the UNKNOWN channel row is
+mostly requests with no close date at all.</p>
 <p>Read on its own, that table says a request filed by phone takes {num(phone["median_hours"], 1)} hours
 and one filed in the app takes {num(mobile["median_hours"], 1)}. It is the kind of number that gets a
 presentation slide and a project to move callers to the app.</p>
 <p>It does not survive the obvious control. Inside the same complaint type the three channels land within
-about half an hour of each other, and for the slow types the phone is not slower at all:</p>
+{num(gap["fast_max_spread_hours"], 1)} hours of each other for the {words[gap["fast_types"]]} high-volume
+types that receive reports through all three, and the {words[gap["slow_types"]]} slow types take no app
+reports at all,
+so there the phone can only be compared with online:</p>
 <table>
 <thead><tr><th>Complaint type</th><th class="num">Phone</th><th class="num">Online</th><th class="num">Mobile</th></tr></thead>
 <tbody>{same_type_rows}</tbody>
 </table>
-{figure("chart_07_channel_same_type.png", 5, "Median hours to close by channel, within the same complaint type.")}
-<p>The largest gap inside a single type is
-{title_case(biggest_gap[0]) + f": {num(biggest_gap[1], 1)} hours by phone against {num(biggest_gap[2], 1)} online" if biggest_gap else "small"}.
-The raw gap comes from what people phone in, not from the phone: calls lean towards housing and health
-conditions, the app towards parking and noise. Fixing the channel would fix nothing.</p>
+{figure("chart_07_channel_same_type.png", 5,
+        "Median hours to close by channel for the four high-volume types that receive reports through all "
+        "three channels. The two slow types take no app reports and are compared in the text.")}
+<p>On the two slow types the phone is not slower at all: {slow_sentence}. The raw gap comes from what
+people phone in, not from the phone. Calls lean towards housing and health conditions, the app towards
+parking and noise, and the two populations close on completely different clocks. Fixing the channel would
+fix nothing.</p>
 
 <h2>6. Where the requests are</h2>
 {figure("chart_04_borough_hours.png", 6, "Median hours to close by borough.")}
@@ -276,11 +297,13 @@ conditions, the app towards parking and noise. Fixing the channel would fix noth
 <thead><tr><th>Borough</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th></tr></thead>
 <tbody>{borough_rows}</tbody>
 </table>
-<p>The four large boroughs sit between {num(min(r["median_hours"] for r in by_borough if r["borough_clean"] != "UNKNOWN"), 1)}
-and {num(max(r["median_hours"] for r in by_borough if r["borough_clean"] != "UNKNOWN"), 1)} hours at the
-median, a gap small enough to be explained by the mix of complaint types rather than by borough
-performance. Staten Island is slower at the median, and its volume is a sixth of Brooklyn's, so the same
-inspection capacity covers more distance.</p>
+<p>The four large boroughs sit between {num(min(r["median_hours"] for r in by_borough if r["borough_clean"] not in ("UNKNOWN", "STATEN ISLAND")), 1)}
+and {num(max(r["median_hours"] for r in by_borough if r["borough_clean"] not in ("UNKNOWN", "STATEN ISLAND")), 1)}
+hours at the median, a spread small enough to be explained by the mix of complaint types rather than by
+borough performance. Staten Island is slower at
+{num(next(r["median_hours"] for r in by_borough if r["borough_clean"] == "STATEN ISLAND"), 1)} hours on a
+sixth of Brooklyn's volume, so the same inspection capacity covers more distance. The 395 requests with no
+usable borough are left out of the chart and kept in the table.</p>
 {figure("chart_05_distribution.png", 7, "Distribution of time to close, log scale.")}
 
 <h2>7. What I would do with this</h2>
