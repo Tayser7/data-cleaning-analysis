@@ -18,8 +18,10 @@ describes the month's mix rather than the service.
 
 The obvious second finding does not survive its own control. By raw median a phone report takes 48.8 hours
 and an app report 2.1, which looks like a channel problem. Compare the same complaint type across channels
-and the gap collapses to about half an hour, because calls lean towards housing and health work and the app
-towards parking and noise. The channel is a mix effect, and fixing it would fix nothing.
+and the four high-volume types that arrive through all three channels spread by at most 0.2 hours; the two
+slow types take no app reports at all, and there the phone is 13.8 and 18.6 hours faster than online. Calls
+lean towards housing and health work and the app towards parking and noise, so the channel is a mix effect
+and fixing it would fix nothing.
 
 ## What is wrong with the raw file
 
@@ -51,7 +53,9 @@ Every rule is a function with its own test, and every rule that changes a row is
   the city column through an explicit lookup table. Nothing is guessed from a zip code.
 - **Coordinates.** Anything outside the city's bounding box is treated as missing.
 
-Cleaning moves the headline median by 0.1 hours, from 5.9 to 6.0. That is the honest result: the errors are
+Every share in this project is computed over the requests that carry a usable close date, not over every
+request: an open request has no time to close, and counting it as a failure would turn a speed measure into
+a backlog measure. Cleaning moves the headline median by 0.1 hours, from 5.9 to 6.0. That is the honest result: the errors are
 not in the middle of the distribution. They sit in the tail, in the impossible rows, and in the borough
 totals that decide which neighbourhood looks slow.
 
@@ -61,10 +65,10 @@ totals that decide which neighbourhood looks slow.
 
 | Question | Where | Short answer |
 | --- | --- | --- |
-| How long does a request take to close? | `output/summary.json` | median 6.0 hours, mean 153.6, 64.2% within a day |
+| How long does a request take to close? | `output/summary.json` | median 6.0 hours, mean 153.6, 64.2% of the 322,344 closed within a day |
 | Which complaint types are slow? | `analysis.py`, chart 2 | Unlawful condition work: unsanitary condition 179 hours, plumbing 173 |
-| Which agencies are fast? | chart 3 | NYPD 1.5 hours median at 99.5% within a day; HPD 161 hours at 6.1% |
-| Does the channel matter? | chart 5, `channel_by_type.csv` | No: within a complaint type the gap is about half an hour |
+| Which agencies are fast? | chart 3 | NYPD 1.5 hours median at 99.5% of closed requests within a day; HPD 161 hours at 6.3% |
+| Does the channel matter? | chart 5, `channel_by_type.csv` | No: within a complaint type the gap is at most 0.2 hours for the fast types, and the phone is faster for the slow ones |
 | Which borough is slowest? | chart 4 | Staten Island at 14.2 hours median, on a sixth of Brooklyn's volume |
 
 ![Same complaint type, different channel](charts/chart_07_channel_same_type.png)
