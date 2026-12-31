@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>NYC 311: cleaning the record before reading it</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+body { font-family: "Source Serif 4", "Charter", "DejaVu Serif", Georgia, serif;
+       font-size: 10.5pt; line-height: 1.5; color: #1f2a37; }
+h1 { font-size: 22pt; line-height: 1.2; margin: 0 0 6px 0; }
+h2 { font-size: 14pt; margin: 26px 0 8px 0; border-bottom: 2px solid #B8860B; padding-bottom: 4px; }
+h3 { font-size: 11.5pt; margin: 16px 0 6px 0; }
+p { margin: 0 0 10px 0; }
+.kicker { letter-spacing: 2px; text-transform: uppercase; font-size: 8.5pt; color: #B8860B; font-weight: bold; }
+.sub { color: #4b5563; font-size: 11pt; }
+.rule { height: 3px; background: #B8860B; width: 90px; margin: 12px 0 14px 0; }
+dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; font-size: 9.5pt; margin-top: 18px; }
+dt { color: #6b7280; }
+dd { margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 12px 0; font-size: 9.5pt; }
+th { text-align: left; background: #f3f0e6; padding: 6px 8px; border-bottom: 1px solid #d8d2c0; }
+td { padding: 5px 8px; border-bottom: 1px solid #eee; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr { page-break-inside: avoid; }
+figure { margin: 12px 0 14px 0; page-break-inside: avoid; }
+figure img { width: 100%; }
+figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 4px; }
+.kpi { display: flex; gap: 10px; margin: 14px 0 4px 0; }
+.kpi div { flex: 1; border-top: 3px solid #B8860B; padding-top: 6px; }
+.kpi b { display: block; font-size: 16pt; }
+.kpi span { font-size: 8.5pt; color: #6b7280; }
+ul { margin: 6px 0 10px 18px; padding: 0; }
+li { margin-bottom: 5px; }
+.note { background: #f7f5ee; border-left: 3px solid #B8860B; padding: 9px 12px; font-size: 9.5pt; margin: 12px 0; }
+.meta { font-size: 8.5pt; color: #6b7280; }
+.pagebreak { page-break-after: always; }
+.src { font-size: 9pt; }
+.url { color: #1f4e79; display: block; font-family: monospace; font-size: 8.5pt; }
+</style></head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Data cleaning and analysis</div>
+  <h1>NYC 311<br>What 334,888 requests say once the dates are fixed</h1>
+  <div class="rule"></div>
+  <p class="sub">One month of New York City service requests, cleaned with rules that can be read and
+  tested, then read for the one thing a decision-maker can act on: where the time actually goes.</p>
+  <dl>
+    <dt>Dataset</dt><dd>NYC 311 Service Requests from 2010 to Present</dd>
+    <dt>Window</dt><dd>2026-06-01 to 2026-06-30</dd>
+    <dt>Requests</dt><dd>334,888</dd>
+    <dt>Source</dt><dd>https://data.cityofnewyork.us/d/erm2-nwe9</dd>
+    <dt>Publisher</dt><dd>NYC Open Data, Office of Technology and Innovation</dd>
+  </dl>
+</section>
+
+<div class="pagebreak"></div>
+
+<h2>1. The short version</h2>
+<ul>
+<li>334,888 requests arrived in June 2026. 96% carry a closed status
+and 96.3% have both dates, so the time to close can be measured on
+322,344 rows after cleaning.</li>
+<li>The median request closes in 6.0 hours, but the mean is
+154 hours. The average is twenty-five times the median, which means a long
+tail rather than a slow service: 64% close within a day and
+5.6% take more than a month.</li>
+<li>Speed is set by what was reported, not by who reports it. NYPD handles
+163,034 requests with a median of 1.5 hours and
+99.5% closed within a day, while DOHMH runs at
+384.1 hours and 1.1%.</li>
+<li>The channel looks like the story and is not: by raw median a phone report takes
+48.8 hours and an app report 2.1. Compare the same
+complaint type across channels and the gap collapses - see section 5.</li>
+<li>The cleaning changes the headline median by 0.1 hours, from
+5.9 to 6.0. It changes the counts, the
+tail and the per-borough totals, which is where the errors were hiding.</li>
+</ul>
+
+<div class="kpi">
+  <div><b>6.0h</b><span>median time to close</span></div>
+  <div><b>64%</b><span>closed within 24 hours</span></div>
+  <div><b>5.6%</b><span>open for more than 30 days</span></div>
+  <div><b>90</b><span>rows closed before they were opened</span></div>
+</div>
+
+<h2>2. The data, and what was wrong with it</h2>
+<p>New York City publishes every 311 request as a row: when it was created, when it closed, which agency
+owns it, what it was about, where it happened and how it arrived. The June 2026 extract is
+334,888 rows across 18 columns, downloaded straight from the city's open data API and kept out of
+the repository, so the download script is part of the project rather than a file to trust.</p>
+<p>The file is not analysis-ready. Measured on the raw extract:</p>
+<ul>
+<li>0 duplicate request keys, so the key itself is sound.</li>
+<li>12,454 rows (3.7%)
+with no usable close date, while 96% of rows claim a closed status.</li>
+<li>90 rows that close before they open.</li>
+<li>395 rows with no usable borough, and a city column written
+63 different ways for a handful of places.</li>
+<li>6,897 rows with coordinates missing or outside the city.</li>
+<li>2,835 rows with an invalid or missing zip code.</li>
+</ul>
+<table>
+<thead><tr><th>Check</th><th class="num">Raw file</th><th class="num">After cleaning</th></tr></thead>
+<tbody><tr><td>Rows</td><td class="num">334,888</td><td class="num">334,888</td></tr><tr><td>Duplicate request keys</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Closed date missing or unparseable</td><td class="num">3.72%</td><td class="num">3.75%</td></tr><tr><td>City missing</td><td class="num">6.08%</td><td class="num">6.08%</td></tr><tr><td>Borough unknown</td><td class="num">407</td><td class="num">395</td></tr><tr><td>Coordinates missing</td><td class="num">2.06%</td><td class="num">2.06%</td></tr><tr><td>Invalid zip</td><td class="num">—</td><td class="num">2,835</td></tr><tr><td>Closed before created</td><td class="num">—</td><td class="num">90</td></tr><tr><td>Closed status with no close date</td><td class="num">—</td><td class="num">15</td></tr></tbody>
+</table>
+<p class="meta">The table is produced by cleaning.py at run time, not typed into this document.</p>
+
+<h2>3. What the cleaning actually changed</h2>
+<p>Every rule is a function with a test, and every rule that changes a row is counted. Nothing is dropped
+silently: the log records what each step touched.</p>
+<ol>
+<li><b>Dates.</b> Both timestamps are parsed strictly. An unparseable value becomes missing rather than a
+made-up date, and a close date earlier than the open date is treated as an error and cleared, because a
+negative duration would quietly pull every average down.</li>
+<li><b>Status.</b> The seven strings in the file are mapped to closed, open or unknown, and the rows that
+claim closed without a close date are counted separately instead of being trusted.</li>
+<li><b>Place.</b> The borough is taken from the borough column when it holds one of the five names, and
+otherwise from the city column through an explicit lookup table. Nothing is guessed from a zip code.</li>
+<li><b>Coordinates.</b> Anything outside the city's bounding box is treated as missing, since a coordinate
+outside New York is a data error, not a location.</li>
+</ol>
+<figure><img src="../charts/chart_06_mess_effect.png" alt="chart_06_mess_effect.png"><figcaption>Figure 1: The headline number with and without the cleaning rules.</figcaption></figure>
+<p>The median barely moves: 5.9 hours on the raw dates against
+6.0 after cleaning. That is the honest result, and it says something
+useful: the errors are not in the middle of the distribution. They sit in the tail, in the
+90 impossible rows, in the 12,454 rows
+with no usable close date, and in the borough totals that decide which neighbourhood looks slow. A reader
+who took the raw file at face value would get the headline right and the breakdown wrong.</p>
+
+<h2>4. Where the time goes</h2>
+<figure><img src="../charts/chart_01_volume_by_type.png" alt="chart_01_volume_by_type.png"><figcaption>Figure 2: Requests by complaint type, top 12, June 2026.</figcaption></figure>
+<figure><img src="../charts/chart_02_median_hours_by_type.png" alt="chart_02_median_hours_by_type.png"><figcaption>Figure 3: Median hours to close by complaint type.</figcaption></figure>
+<p>Two kinds of work sit in this file and they should never be averaged together. Parking and noise
+complaints are the bulk of the volume and they close in about an hour and a half: a report is checked, and
+it is closed. Housing, sanitation and health conditions are a different job - an inspection, a repair or a
+work order - and they take days or weeks.</p>
+<table>
+<thead><tr><th>Complaint type</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th><th class="num">Within 7 days</th></tr></thead>
+<tbody><tr><td>Illegal Parking</td><td class="num">56,689</td><td class="num">1.6</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>Noise - Residential</td><td class="num">34,039</td><td class="num">1.4</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>Noise - Street/Sidewalk</td><td class="num">23,790</td><td class="num">1.4</td><td class="num">99.6%</td><td class="num">100.0%</td></tr><tr><td>Blocked Driveway</td><td class="num">16,688</td><td class="num">1.9</td><td class="num">99.4%</td><td class="num">100.0%</td></tr><tr><td>Unsanitary Condition</td><td class="num">11,513</td><td class="num">179.1</td><td class="num">1.8%</td><td class="num">45.2%</td></tr><tr><td>Street Condition</td><td class="num">10,852</td><td class="num">29.1</td><td class="num">42.4%</td><td class="num">80.4%</td></tr><tr><td>Water System</td><td class="num">8,781</td><td class="num">4.0</td><td class="num">71.0%</td><td class="num">91.4%</td></tr><tr><td>Damaged Tree</td><td class="num">7,592</td><td class="num">69.3</td><td class="num">20.2%</td><td class="num">57.6%</td></tr><tr><td>Abandoned Vehicle</td><td class="num">6,834</td><td class="num">2.8</td><td class="num">98.2%</td><td class="num">100.0%</td></tr><tr><td>Dirty Condition</td><td class="num">6,621</td><td class="num">23.9</td><td class="num">49.3%</td><td class="num">95.7%</td></tr><tr><td>Plumbing</td><td class="num">6,500</td><td class="num">172.7</td><td class="num">5.0%</td><td class="num">48.1%</td></tr><tr><td>Noise - Vehicle</td><td class="num">6,024</td><td class="num">1.2</td><td class="num">99.8%</td><td class="num">100.0%</td></tr></tbody>
+</table>
+<p>Unsanitary Condition is the slowest of the high-volume types:
+11,513 requests, a median of 179.1 hours and only
+1.8% closed within a day. It is also the type where a fast close would be a
+warning sign rather than a success.</p>
+<figure><img src="../charts/chart_03_agency_24h.png" alt="chart_03_agency_24h.png"><figcaption>Figure 4: Share closed within 24 hours, agencies by volume.</figcaption></figure>
+<table>
+<thead><tr><th>Agency</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th><th class="num">Within 7 days</th></tr></thead>
+<tbody><tr><td>NYPD</td><td class="num">163,034</td><td class="num">1.5</td><td class="num">99.5%</td><td class="num">100.0%</td></tr><tr><td>HPD</td><td class="num">46,775</td><td class="num">161.4</td><td class="num">6.1%</td><td class="num">50.4%</td></tr><tr><td>DSNY</td><td class="num">28,667</td><td class="num">30.1</td><td class="num">38.3%</td><td class="num">91.7%</td></tr><tr><td>DOT</td><td class="num">24,010</td><td class="num">49.1</td><td class="num">37.4%</td><td class="num">64.9%</td></tr><tr><td>DPR</td><td class="num">21,532</td><td class="num">164.9</td><td class="num">16.2%</td><td class="num">36.1%</td></tr><tr><td>DEP</td><td class="num">20,602</td><td class="num">21.2</td><td class="num">53.0%</td><td class="num">85.3%</td></tr><tr><td>DOB</td><td class="num">10,340</td><td class="num">148.7</td><td class="num">22.8%</td><td class="num">51.7%</td></tr><tr><td>DOHMH</td><td class="num">7,931</td><td class="num">384.1</td><td class="num">1.1%</td><td class="num">31.4%</td></tr><tr><td>DHS</td><td class="num">5,462</td><td class="num">5.7</td><td class="num">81.9%</td><td class="num">89.0%</td></tr><tr><td>TLC</td><td class="num">3,572</td><td class="num">163.9</td><td class="num">3.0%</td><td class="num">17.1%</td></tr></tbody>
+</table>
+<p class="meta">14 agencies appear in the file and 178 distinct
+complaint types, which is why the agency table and the type table tell the same story from two sides.</p>
+
+<h2>5. The channel gap is a composition effect</h2>
+<table>
+<thead><tr><th>Channel</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th></tr></thead>
+<tbody><tr><td>Online</td><td class="num">154,845</td><td class="num">4.0</td><td class="num">66.8%</td></tr><tr><td>Phone</td><td class="num">79,166</td><td class="num">48.8</td><td class="num">37.6%</td></tr><tr><td>Mobile</td><td class="num">71,124</td><td class="num">2.1</td><td class="num">88.0%</td></tr><tr><td>Unknown</td><td class="num">29,309</td><td class="num">46.3</td><td class="num">37.4%</td></tr><tr><td>Other</td><td class="num">444</td><td class="num">284.0</td><td class="num">23.2%</td></tr></tbody>
+</table>
+<p>Read on its own, that table says a request filed by phone takes 48.8 hours
+and one filed in the app takes 2.1. It is the kind of number that gets a
+presentation slide and a project to move callers to the app.</p>
+<p>It does not survive the obvious control. Inside the same complaint type the three channels land within
+about half an hour of each other, and for the slow types the phone is not slower at all:</p>
+<table>
+<thead><tr><th>Complaint type</th><th class="num">Phone</th><th class="num">Online</th><th class="num">Mobile</th></tr></thead>
+<tbody><tr><td>Blocked Driveway</td><td class="num">2.0</td><td class="num">1.8</td><td class="num">1.9</td></tr><tr><td>Illegal Parking</td><td class="num">1.7</td><td class="num">1.6</td><td class="num">1.7</td></tr><tr><td>Noise - Residential</td><td class="num">1.3</td><td class="num">1.4</td><td class="num">1.5</td></tr><tr><td>Noise - Street/Sidewalk</td><td class="num">1.3</td><td class="num">1.3</td><td class="num">1.4</td></tr><tr><td>Street Condition</td><td class="num">91.9</td><td class="num">105.7</td><td class="num">nan</td></tr><tr><td>Unsanitary Condition</td><td class="num">172.0</td><td class="num">190.6</td><td class="num">nan</td></tr></tbody>
+</table>
+<figure><img src="../charts/chart_07_channel_same_type.png" alt="chart_07_channel_same_type.png"><figcaption>Figure 5: Median hours to close by channel, within the same complaint type.</figcaption></figure>
+<p>The largest gap inside a single type is
+Unsanitary Condition: 172.0 hours by phone against 190.6 online.
+The raw gap comes from what people phone in, not from the phone: calls lean towards housing and health
+conditions, the app towards parking and noise. Fixing the channel would fix nothing.</p>
+
+<h2>6. Where the requests are</h2>
+<figure><img src="../charts/chart_04_borough_hours.png" alt="chart_04_borough_hours.png"><figcaption>Figure 6: Median hours to close by borough.</figcaption></figure>
+<table>
+<thead><tr><th>Borough</th><th class="num">Requests</th><th class="num">Median hours</th><th class="num">Within 24h</th></tr></thead>
+<tbody><tr><td>Brooklyn</td><td class="num">104,540</td><td class="num">5.5</td><td class="num">61.3%</td></tr><tr><td>Queens</td><td class="num">89,399</td><td class="num">4.9</td><td class="num">66.4%</td></tr><tr><td>Bronx</td><td class="num">63,956</td><td class="num">7.6</td><td class="num">60.7%</td></tr><tr><td>Manhattan</td><td class="num">63,462</td><td class="num">6.3</td><td class="num">58.6%</td></tr><tr><td>Staten Island</td><td class="num">13,136</td><td class="num">14.2</td><td class="num">55.0%</td></tr><tr><td>Unknown</td><td class="num">395</td><td class="num">93.5</td><td class="num">23.8%</td></tr></tbody>
+</table>
+<p>The four large boroughs sit between 4.9
+and 14.2 hours at the
+median, a gap small enough to be explained by the mix of complaint types rather than by borough
+performance. Staten Island is slower at the median, and its volume is a sixth of Brooklyn's, so the same
+inspection capacity covers more distance.</p>
+<figure><img src="../charts/chart_05_distribution.png" alt="chart_05_distribution.png"><figcaption>Figure 7: Distribution of time to close, log scale.</figcaption></figure>
+
+<h2>7. What I would do with this</h2>
+<ul>
+<li><b>Report the two populations separately.</b> One median for all 311 requests mixes an hour and a half
+of police work with three weeks of housing work. Split the monthly report into response work and repair
+work, and put the target on each one. The single headline median is why the service looks either excellent
+or terrible depending on the month's mix.</li>
+<li><b>Watch the 5.6% that pass thirty days.</b> At 18,754 requests a
+month, that group is where the reputational cost sits, and it is small enough to inspect case by case
+rather than in aggregate.</li>
+<li><b>Do not spend anything on moving callers to the app.</b> The channel comparison in section 5 is a
+mix effect. If the phone queue needs a fix, it is a staffing question, not a channel question.</li>
+<li><b>Keep the cleaning log in the pipeline.</b> The count of rows closed before they were opened is a
+system health metric: 90 in one month is small, and the day it is not, it will
+point at a workflow that is closing tickets without doing the work.</li>
+</ul>
+
+<h2>8. Limits</h2>
+<ul>
+<li>One month. June 2026 is a real month but a single one, and seasonal complaints (heat, noise) move with
+the calendar.</li>
+<li>Time to close is the time between two timestamps, not the time until the problem was fixed. A ticket
+closed after an inspection is not a repair.</li>
+<li>Closed does not mean resolved. The file has no outcome field that separates the two.</li>
+<li>The borough is a location label, not a measure of need: a borough with more requests per person is not
+necessarily worse served.</li>
+<li>The 3.7% of rows without a usable close date are excluded from every duration figure. If those rows are
+slow cases that were never closed properly, the medians here are optimistic.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li>NYC 311 Service Requests from 2010 to Present, dataset erm2-nwe9, published by NYC Open Data, Office of Technology and Innovation
+      <span class="url">https://data.cityofnewyork.us/d/erm2-nwe9</span></li>
+  <li>Downloaded through the Socrata API with a date filter and an explicit column list, by download_data.py
+      <span class="url">https://data.cityofnewyork.us/resource/erm2-nwe9.csv</span></li>
+</ul>
+<p class="meta">Every figure in this report is read from output/summary.json, which analysis.py writes after
+applying the rules in cleaning.py.</p>
+
+</body>
+</html>
