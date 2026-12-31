@@ -147,7 +147,7 @@ def build_html() -> str:
 
 <section class="cover">
   <div class="kicker">Data cleaning and analysis</div>
-  <h1>NYC 311<br>What 334,888 requests say once the dates are fixed</h1>
+  <h1>NYC 311<br>What {k["requests"]:,} requests say once the dates are fixed</h1>
   <div class="rule"></div>
   <p class="sub">One month of New York City service requests, cleaned with rules that can be read and
   tested, then read for the one thing a decision-maker can act on: where the time actually goes.</p>
@@ -168,8 +168,8 @@ def build_html() -> str:
 and {pct(k["with_duration_pct"])} have both dates, so the time to close can be measured on
 {mess["clean_rows"]:,} rows after cleaning.</li>
 <li>The median request closes in {num(k["median_hours_to_close"], 1)} hours, but the mean is
-{num(k["mean_hours_to_close"], 0)} hours. The average is twenty-five times the median, which means a long
-tail rather than a slow service. Of the {mess["clean_rows"]:,} requests that carry a usable close date,
+{num(k["mean_hours_to_close"], 0)} hours, {num(k["mean_hours_to_close"] / k["median_hours_to_close"], 0)} times
+the median, which means a long tail rather than a slow service. Of the {mess["clean_rows"]:,} requests that carry a usable close date,
 {pct(k["share_24h_pct"], 0)} closed within a day and {pct(k["share_over_30d_pct"])} took more than a
 month.</li>
 <li>Speed is set by what was reported, not by who reports it. {fast_agency["agency_clean"]} handles
@@ -204,7 +204,7 @@ the repository, so the download script is part of the project rather than a file
 with no usable close date, while {pct(k["closed_status_pct"], 0)} of rows claim a closed status.</li>
 <li>{log["closed_before_created"]} rows that close before they open.</li>
 <li>{log["borough_unknown_after_fill"]:,} rows with no usable borough, and a city column written
-63 different ways for a handful of places.</li>
+{log["city_spellings"]} different ways for a handful of places.</li>
 <li>{log["coordinates_missing_or_outside_nyc"]:,} rows with coordinates missing or outside the city.</li>
 <li>{log["zip_invalid_or_missing"]:,} rows with an invalid or missing zip code.</li>
 </ul>
@@ -302,8 +302,9 @@ and {num(max(r["median_hours"] for r in by_borough if r["borough_clean"] not in 
 hours at the median, a spread small enough to be explained by the mix of complaint types rather than by
 borough performance. Staten Island is slower at
 {num(next(r["median_hours"] for r in by_borough if r["borough_clean"] == "STATEN ISLAND"), 1)} hours on a
-sixth of Brooklyn's volume, so the same inspection capacity covers more distance. The 395 requests with no
-usable borough are left out of the chart and kept in the table.</p>
+sixth of Brooklyn's volume, so the same inspection capacity covers more distance. The
+{log["borough_unknown_after_fill"]} requests with no usable borough are left out of the chart and kept in
+the table.</p>
 {figure("chart_05_distribution.png", 7, "Distribution of time to close, log scale.")}
 
 <h2>7. What I would do with this</h2>
@@ -312,7 +313,7 @@ usable borough are left out of the chart and kept in the table.</p>
 of police work with three weeks of housing work. Split the monthly report into response work and repair
 work, and put the target on each one. The single headline median is why the service looks either excellent
 or terrible depending on the month's mix.</li>
-<li><b>Watch the {pct(k["share_over_30d_pct"])} that pass thirty days.</b> At {num(k["requests"] * k["share_over_30d_pct"] / 100)} requests a
+<li><b>Watch the {pct(k["share_over_30d_pct"])} that pass thirty days.</b> At {num(mess["clean_rows"] * k["share_over_30d_pct"] / 100)} requests a
 month, that group is where the reputational cost sits, and it is small enough to inspect case by case
 rather than in aggregate.</li>
 <li><b>Do not spend anything on moving callers to the app.</b> The channel comparison in section 5 is a
@@ -331,7 +332,8 @@ closed after an inspection is not a repair.</li>
 <li>Closed does not mean resolved. The file has no outcome field that separates the two.</li>
 <li>The borough is a location label, not a measure of need: a borough with more requests per person is not
 necessarily worse served.</li>
-<li>The 3.7% of rows without a usable close date are excluded from every duration figure. If those rows are
+<li>The {pct(log["closed_date_unparseable_or_missing"] / log["rows_in"] * 100)} of rows without a usable
+close date are excluded from every duration figure. If those rows are
 slow cases that were never closed properly, the medians here are optimistic.</li>
 </ul>
 
