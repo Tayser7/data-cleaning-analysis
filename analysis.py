@@ -67,6 +67,19 @@ def load_raw() -> pd.DataFrame:
     return pd.read_csv(DATA, usecols=USE_COLUMNS, dtype=str, low_memory=False)
 
 
+def share_within(hours: pd.Series, limit: float) -> float:
+    """Share of the requests that actually closed inside a limit.
+
+    The denominator is the requests with a usable duration, not every request:
+    an open request has no time to close, and counting it as a failure would
+    quietly turn a service-speed measure into a backlog measure.
+    """
+    known = hours.dropna()
+    if known.empty:
+        return float("nan")
+    return float((known <= limit).mean() * 100)
+
+
 def summarise(frame: pd.DataFrame, column: str, top: int = 12) -> pd.DataFrame:
     """Volume, median hours to close and the 24-hour share for one grouping."""
     grouped = (
@@ -75,9 +88,10 @@ def summarise(frame: pd.DataFrame, column: str, top: int = 12) -> pd.DataFrame:
             requests=("unique_key", "size"),
             closed=("status_clean", lambda s: int((s == "closed").sum())),
             with_duration=("hours_to_close", "count"),
+            no_close_date=("hours_to_close", lambda s: int(s.isna().sum())),
             median_hours=("hours_to_close", "median"),
-            share_24h=("hours_to_close", lambda s: float((s <= 24).mean() * 100)),
-            share_7d=("hours_to_close", lambda s: float((s <= 168).mean() * 100)),
+            share_24h=("hours_to_close", lambda s: share_within(s, 24)),
+            share_7d=("hours_to_close", lambda s: share_within(s, 168)),
         )
         .reset_index()
     )
@@ -117,6 +131,30 @@ def channel_by_type(cleaned: pd.DataFrame, types: list[str]) -> pd.DataFrame:
     table.columns = [f"median_hours_{c.lower()}" for c in table.columns]
     counts.columns = [f"n_{c.lower()}" for c in counts.columns]
     return table.join(counts).reset_index()
+
+
+def channel_gap(table: pd.DataFrame) -> dict:
+    """The channel spread, split between the types that use all three channels and the rest."""
+    fast = table.dropna(subset=["median_hours_phone", "median_hours_online", "median_hours_mobile"])
+    slow = table[table["median_hours_mobile"].isna() & table["median_hours_phone"].notna()]
+    spreads = (fast[["median_hours_phone", "median_hours_online", "median_hours_mobile"]].max(axis=1)
+               - fast[["median_hours_phone", "median_hours_online", "median_hours_mobile"]].min(axis=1))
+    return {
+        "fast_types": int(len(fast)),
+        "fast_max_spread_hours": round(float(spreads.max()), 2) if len(spreads) else None,
+        "fast_types_names": fast["complaint_type_clean"].tolist(),
+        "slow_types": int(len(slow)),
+        "slow_types_names": slow["complaint_type_clean"].tolist(),
+        "slow_phone_minus_online_hours": [
+            {
+                "type": row["complaint_type_clean"],
+                "phone": row["median_hours_phone"],
+                "online": row["median_hours_online"],
+                "difference": round(float(row["median_hours_phone"] - row["median_hours_online"]), 1),
+            }
+            for _, row in slow.iterrows()
+        ],
+    }
 
 
 def naive_median_hours(raw: pd.DataFrame) -> float:
@@ -177,11 +215,12 @@ def chart_agency(by_agency: pd.DataFrame) -> Path:
 
 
 def chart_borough(by_borough: pd.DataFrame) -> Path:
+    data = by_borough[by_borough["borough_clean"] != "UNKNOWN"]
     fig, ax = plt.subplots(figsize=(8.4, 4.2))
-    ax.bar(by_borough["borough_clean"], by_borough["median_hours"], color=BLUE)
+    ax.bar(data["borough_clean"], data["median_hours"], color=BLUE)
     ax.set_ylabel("median hours to close")
     ax.set_title("Time to close by borough")
-    for x, value in enumerate(by_borough["median_hours"]):
+    for x, value in enumerate(data["median_hours"]):
         ax.text(x, value, f"{value:,.1f}", ha="center", va="bottom", fontsize=9)
     ax.margins(y=0.15)
     fig.tight_layout()
@@ -251,6 +290,19 @@ def chart_mess_effect(comparison: dict) -> Path:
     return path
 
 
+def json_safe(value):
+    """Replace NaN and NaT with null so the file is valid JSON for any reader."""
+    if isinstance(value, dict):
+        return {key: json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [json_safe(item) for item in value]
+    if isinstance(value, float) and value != value:
+        return None
+    if value is pd.NaT:
+        return None
+    return value
+
+
 def build_summary() -> dict:
     raw = load_raw()
     cleaned, log = cleaning.clean(raw)
@@ -285,9 +337,10 @@ def build_summary() -> dict:
             "median_hours_to_close": clean_median,
             "naive_median_hours": naive,
             "mean_hours_to_close": round(float(duration.mean()), 1),
-            "share_24h_pct": round(float((duration <= 24).mean() * 100), 1),
-            "share_7d_pct": round(float((duration <= 168).mean() * 100), 1),
+            "share_24h_pct": round(share_within(duration, 24), 1),
+            "share_7d_pct": round(share_within(duration, 168), 1),
             "share_over_30d_pct": round(float((duration > 720).mean() * 100), 1),
+            "share_base": "requests with a usable close date",
             "distinct_complaint_types": int(cleaned["complaint_type_clean"].nunique()),
             "agencies": int(cleaned["agency_clean"].nunique()),
         },
@@ -296,6 +349,7 @@ def build_summary() -> dict:
         "by_borough": by_borough.to_dict(orient="records"),
         "by_channel": by_channel.to_dict(orient="records"),
         "channel_same_type": channel_same_type.to_dict(orient="records"),
+        "channel_gap": channel_gap(channel_same_type),
         "mess_effect": {
             "naive_median_hours": naive,
             "clean_median_hours": clean_median,
@@ -306,7 +360,9 @@ def build_summary() -> dict:
     }
 
     OUTPUT.mkdir(exist_ok=True)
-    (OUTPUT / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    (OUTPUT / "summary.json").write_text(
+        json.dumps(json_safe(summary), indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
     by_type.to_csv(OUTPUT / "by_complaint_type.csv", index=False)
     by_agency.to_csv(OUTPUT / "by_agency.csv", index=False)
     by_borough.to_csv(OUTPUT / "by_borough.csv", index=False)
