@@ -140,6 +140,8 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
     # Geography.
     out["city_clean"] = out["city"].map(normalise_text)
+    # How many spellings the raw city column uses, so the report can quote it.
+    log["city_spellings"] = int(out["city"].dropna().map(normalise_text).nunique())
     out["borough_clean"] = [
         normalise_borough(b, c) for b, c in zip(out["borough"], out["city"])
     ]
