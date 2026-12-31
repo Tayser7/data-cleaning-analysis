@@ -4,7 +4,7 @@ One month of New York City service requests, cleaned with rules that are written
 analysed for the one thing a decision-maker can act on: where the time actually goes.
 
 334,888 requests, June 2026, from the city's own open data API. The dirty parts are not decoration: the
-file has requests that close before they open, a city column with 63 spellings for a handful of places, and
+file has requests that close before they open, a city column with 60 spellings for a handful of places, and
 3.7% of rows with no usable close date while 96% claim a closed status.
 
 ![Time to close by complaint type](charts/chart_02_median_hours_by_type.png)
@@ -68,7 +68,7 @@ totals that decide which neighbourhood looks slow.
 | How long does a request take to close? | `output/summary.json` | median 6.0 hours, mean 153.6, 64.2% of the 322,344 closed within a day |
 | Which complaint types are slow? | `analysis.py`, chart 2 | Unlawful condition work: unsanitary condition 179 hours, plumbing 173 |
 | Which agencies are fast? | chart 3 | NYPD 1.5 hours median at 99.5% of closed requests within a day; HPD 161 hours at 6.3% |
-| Does the channel matter? | chart 5, `channel_by_type.csv` | No: within a complaint type the gap is at most 0.2 hours for the fast types, and the phone is faster for the slow ones |
+| Does the channel matter? | chart 7, `channel_by_type.csv` | No: within a complaint type the gap is at most 0.2 hours for the fast types, and the phone is faster for the slow ones |
 | Which borough is slowest? | chart 4 | Staten Island at 14.2 hours median, on a sixth of Brooklyn's volume |
 
 ![Same complaint type, different channel](charts/chart_07_channel_same_type.png)
