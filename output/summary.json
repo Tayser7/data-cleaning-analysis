@@ -81,6 +81,7 @@
     "share_24h_pct": 64.2,
     "share_7d_pct": 83.1,
     "share_over_30d_pct": 5.6,
+    "share_base": "requests with a usable close date",
     "distinct_complaint_types": 178,
     "agencies": 14
   },
@@ -90,6 +91,7 @@
       "requests": 56689,
       "closed": 56689,
       "with_duration": 56689,
+      "no_close_date": 0,
       "median_hours": 1.6,
       "share_24h": 99.5,
       "share_7d": 100.0
@@ -99,6 +101,7 @@
       "requests": 34039,
       "closed": 34039,
       "with_duration": 34039,
+      "no_close_date": 0,
       "median_hours": 1.4,
       "share_24h": 99.5,
       "share_7d": 100.0
@@ -108,6 +111,7 @@
       "requests": 23790,
       "closed": 23789,
       "with_duration": 23790,
+      "no_close_date": 0,
       "median_hours": 1.4,
       "share_24h": 99.6,
       "share_7d": 100.0
@@ -117,6 +121,7 @@
       "requests": 16688,
       "closed": 16688,
       "with_duration": 16688,
+      "no_close_date": 0,
       "median_hours": 1.9,
       "share_24h": 99.4,
       "share_7d": 100.0
@@ -126,42 +131,47 @@
       "requests": 11513,
       "closed": 11219,
       "with_duration": 11219,
+      "no_close_date": 294,
       "median_hours": 179.1,
-      "share_24h": 1.8,
-      "share_7d": 45.2
+      "share_24h": 1.9,
+      "share_7d": 46.4
     },
     {
       "complaint_type_clean": "STREET CONDITION",
       "requests": 10852,
       "closed": 10366,
       "with_duration": 10363,
+      "no_close_date": 489,
       "median_hours": 29.1,
-      "share_24h": 42.4,
-      "share_7d": 80.4
+      "share_24h": 44.4,
+      "share_7d": 84.2
     },
     {
       "complaint_type_clean": "WATER SYSTEM",
       "requests": 8781,
       "closed": 8705,
       "with_duration": 8705,
+      "no_close_date": 76,
       "median_hours": 4.0,
-      "share_24h": 71.0,
-      "share_7d": 91.4
+      "share_24h": 71.6,
+      "share_7d": 92.2
     },
     {
       "complaint_type_clean": "DAMAGED TREE",
       "requests": 7592,
       "closed": 6548,
       "with_duration": 6548,
+      "no_close_date": 1044,
       "median_hours": 69.3,
-      "share_24h": 20.2,
-      "share_7d": 57.6
+      "share_24h": 23.5,
+      "share_7d": 66.8
     },
     {
       "complaint_type_clean": "ABANDONED VEHICLE",
       "requests": 6834,
       "closed": 6834,
       "with_duration": 6834,
+      "no_close_date": 0,
       "median_hours": 2.8,
       "share_24h": 98.2,
       "share_7d": 100.0
@@ -171,24 +181,27 @@
       "requests": 6621,
       "closed": 6510,
       "with_duration": 6510,
+      "no_close_date": 111,
       "median_hours": 23.9,
-      "share_24h": 49.3,
-      "share_7d": 95.7
+      "share_24h": 50.2,
+      "share_7d": 97.4
     },
     {
       "complaint_type_clean": "PLUMBING",
       "requests": 6500,
       "closed": 6321,
       "with_duration": 6349,
+      "no_close_date": 151,
       "median_hours": 172.7,
-      "share_24h": 5.0,
-      "share_7d": 48.1
+      "share_24h": 5.1,
+      "share_7d": 49.2
     },
     {
       "complaint_type_clean": "NOISE - VEHICLE",
       "requests": 6024,
       "closed": 6024,
       "with_duration": 6024,
+      "no_close_date": 0,
       "median_hours": 1.2,
       "share_24h": 99.8,
       "share_7d": 100.0
@@ -200,6 +213,7 @@
       "requests": 163034,
       "closed": 163032,
       "with_duration": 163034,
+      "no_close_date": 0,
       "median_hours": 1.5,
       "share_24h": 99.5,
       "share_7d": 100.0
@@ -209,51 +223,57 @@
       "requests": 46775,
       "closed": 45704,
       "with_duration": 45704,
+      "no_close_date": 1071,
       "median_hours": 161.4,
-      "share_24h": 6.1,
-      "share_7d": 50.4
+      "share_24h": 6.3,
+      "share_7d": 51.5
     },
     {
       "agency_clean": "DSNY",
       "requests": 28667,
       "closed": 28209,
       "with_duration": 28209,
+      "no_close_date": 458,
       "median_hours": 30.1,
-      "share_24h": 38.3,
-      "share_7d": 91.7
+      "share_24h": 39.0,
+      "share_7d": 93.2
     },
     {
       "agency_clean": "DOT",
       "requests": 24010,
       "closed": 23000,
       "with_duration": 23066,
+      "no_close_date": 944,
       "median_hours": 49.1,
-      "share_24h": 37.4,
-      "share_7d": 64.9
+      "share_24h": 39.0,
+      "share_7d": 67.6
     },
     {
       "agency_clean": "DPR",
       "requests": 21532,
       "closed": 15404,
       "with_duration": 15404,
+      "no_close_date": 6128,
       "median_hours": 164.9,
-      "share_24h": 16.2,
-      "share_7d": 36.1
+      "share_24h": 22.6,
+      "share_7d": 50.4
     },
     {
       "agency_clean": "DEP",
       "requests": 20602,
       "closed": 20242,
       "with_duration": 20253,
+      "no_close_date": 349,
       "median_hours": 21.2,
-      "share_24h": 53.0,
-      "share_7d": 85.3
+      "share_24h": 53.9,
+      "share_7d": 86.8
     },
     {
       "agency_clean": "DOB",
       "requests": 10340,
       "closed": 9537,
       "with_duration": 10340,
+      "no_close_date": 0,
       "median_hours": 148.7,
       "share_24h": 22.8,
       "share_7d": 51.7
@@ -263,27 +283,30 @@
       "requests": 7931,
       "closed": 7669,
       "with_duration": 7669,
+      "no_close_date": 262,
       "median_hours": 384.1,
       "share_24h": 1.1,
-      "share_7d": 31.4
+      "share_7d": 32.4
     },
     {
       "agency_clean": "DHS",
       "requests": 5462,
       "closed": 5073,
       "with_duration": 5073,
+      "no_close_date": 389,
       "median_hours": 5.7,
-      "share_24h": 81.9,
-      "share_7d": 89.0
+      "share_24h": 88.2,
+      "share_7d": 95.8
     },
     {
       "agency_clean": "TLC",
       "requests": 3572,
       "closed": 1161,
       "with_duration": 1161,
+      "no_close_date": 2411,
       "median_hours": 163.9,
-      "share_24h": 3.0,
-      "share_7d": 17.1
+      "share_24h": 9.2,
+      "share_7d": 52.7
     }
   ],
   "by_borough": [
@@ -292,54 +315,60 @@
       "requests": 104540,
       "closed": 100581,
       "with_duration": 100826,
+      "no_close_date": 3714,
       "median_hours": 5.5,
-      "share_24h": 61.3,
-      "share_7d": 79.1
+      "share_24h": 63.5,
+      "share_7d": 82.0
     },
     {
       "borough_clean": "QUEENS",
       "requests": 89399,
       "closed": 84320,
       "with_duration": 84839,
+      "no_close_date": 4560,
       "median_hours": 4.9,
-      "share_24h": 66.4,
-      "share_7d": 81.8
+      "share_24h": 70.0,
+      "share_7d": 86.2
     },
     {
       "borough_clean": "BRONX",
       "requests": 63956,
       "closed": 62863,
       "with_duration": 62901,
+      "no_close_date": 1055,
       "median_hours": 7.6,
-      "share_24h": 60.7,
-      "share_7d": 80.9
+      "share_24h": 61.8,
+      "share_7d": 82.2
     },
     {
       "borough_clean": "MANHATTAN",
       "requests": 63462,
       "closed": 60770,
       "with_duration": 60825,
+      "no_close_date": 2637,
       "median_hours": 6.3,
-      "share_24h": 58.6,
-      "share_7d": 78.8
+      "share_24h": 61.2,
+      "share_7d": 82.2
     },
     {
       "borough_clean": "STATEN ISLAND",
       "requests": 13136,
       "closed": 12624,
       "with_duration": 12649,
+      "no_close_date": 487,
       "median_hours": 14.2,
-      "share_24h": 55.0,
-      "share_7d": 78.5
+      "share_24h": 57.1,
+      "share_7d": 81.5
     },
     {
       "borough_clean": "UNKNOWN",
       "requests": 395,
       "closed": 304,
       "with_duration": 304,
+      "no_close_date": 91,
       "median_hours": 93.5,
-      "share_24h": 23.8,
-      "share_7d": 44.8
+      "share_24h": 30.9,
+      "share_7d": 58.2
     }
   ],
   "by_channel": [
@@ -348,45 +377,50 @@
       "requests": 154845,
       "closed": 150187,
       "with_duration": 150190,
+      "no_close_date": 4655,
       "median_hours": 4.0,
-      "share_24h": 66.8,
-      "share_7d": 83.2
+      "share_24h": 68.8,
+      "share_7d": 85.7
     },
     {
       "open_data_channel_type": "PHONE",
       "requests": 79166,
       "closed": 74396,
       "with_duration": 74396,
+      "no_close_date": 4770,
       "median_hours": 48.8,
-      "share_24h": 37.6,
-      "share_7d": 67.8
+      "share_24h": 40.0,
+      "share_7d": 72.2
     },
     {
       "open_data_channel_type": "MOBILE",
       "requests": 71124,
       "closed": 69910,
       "with_duration": 69915,
+      "no_close_date": 1209,
       "median_hours": 2.1,
-      "share_24h": 88.0,
-      "share_7d": 94.5
+      "share_24h": 89.6,
+      "share_7d": 96.1
     },
     {
       "open_data_channel_type": "UNKNOWN",
       "requests": 29309,
       "closed": 26648,
       "with_duration": 27517,
+      "no_close_date": 1792,
       "median_hours": 46.3,
-      "share_24h": 37.4,
-      "share_7d": 61.9
+      "share_24h": 39.9,
+      "share_7d": 65.9
     },
     {
       "open_data_channel_type": "OTHER",
       "requests": 444,
       "closed": 321,
       "with_duration": 326,
+      "no_close_date": 118,
       "median_hours": 284.0,
-      "share_24h": 23.2,
-      "share_7d": 33.8
+      "share_24h": 31.6,
+      "share_7d": 46.0
     }
   ],
   "channel_same_type": [
@@ -445,6 +479,35 @@
       "n_phone": 5920.0
     }
   ],
+  "channel_gap": {
+    "fast_types": 4,
+    "fast_max_spread_hours": 0.2,
+    "fast_types_names": [
+      "BLOCKED DRIVEWAY",
+      "ILLEGAL PARKING",
+      "NOISE - RESIDENTIAL",
+      "NOISE - STREET/SIDEWALK"
+    ],
+    "slow_types": 2,
+    "slow_types_names": [
+      "STREET CONDITION",
+      "UNSANITARY CONDITION"
+    ],
+    "slow_phone_minus_online_hours": [
+      {
+        "type": "STREET CONDITION",
+        "phone": 91.9,
+        "online": 105.7,
+        "difference": -13.8
+      },
+      {
+        "type": "UNSANITARY CONDITION",
+        "phone": 172.0,
+        "online": 190.6,
+        "difference": -18.6
+      }
+    ]
+  },
   "mess_effect": {
     "naive_median_hours": 5.9,
     "clean_median_hours": 6.0,
