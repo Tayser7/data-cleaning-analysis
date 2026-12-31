@@ -303,9 +303,7 @@ def json_safe(value):
     return value
 
 
-def build_summary() -> dict:
-    raw = load_raw()
-    cleaned, log = cleaning.clean(raw)
+def build_summary(raw: pd.DataFrame, cleaned: pd.DataFrame, log: dict) -> dict:
 
     by_type = summarise(cleaned, "complaint_type_clean", top=12)
     by_agency = summarise(cleaned, "agency_clean", top=10)
@@ -367,19 +365,16 @@ def build_summary() -> dict:
     by_agency.to_csv(OUTPUT / "by_agency.csv", index=False)
     by_borough.to_csv(OUTPUT / "by_borough.csv", index=False)
     channel_same_type.to_csv(OUTPUT / "channel_by_type.csv", index=False)
-    cleaned[
-        ["unique_key", "created_at", "closed_at", "hours_to_close", "status_clean",
-         "borough_clean", "zip_clean", "lat", "lon", "complaint_type_clean", "agency_clean"]
-    ].to_parquet(OUTPUT / "cleaned_requests.parquet", index=False) if False else None
     return summary
 
 
 def main() -> None:
     CHARTS.mkdir(exist_ok=True)
     OUTPUT.mkdir(exist_ok=True)
-    summary = build_summary()
+    # The file is read and cleaned once, then handed to everything that needs it.
     raw = load_raw()
-    cleaned, _ = cleaning.clean(raw)
+    cleaned, log = cleaning.clean(raw)
+    summary = build_summary(raw, cleaned, log)
 
     chart_volume_by_type(pd.DataFrame(summary["by_type"]))
     chart_median_hours(pd.DataFrame(summary["by_type"]))
