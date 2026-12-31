@@ -17,6 +17,7 @@
     "closed_before_created": 90,
     "status_unknown": 4,
     "closed_status_without_date": 15,
+    "city_spellings": 60,
     "borough_filled_from_city": 12,
     "borough_unknown_after_fill": 395,
     "zip_invalid_or_missing": 2835,
