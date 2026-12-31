@@ -60,8 +60,8 @@ li { margin-bottom: 5px; }
 and 96.3% have both dates, so the time to close can be measured on
 322,344 rows after cleaning.</li>
 <li>The median request closes in 6.0 hours, but the mean is
-154 hours. The average is twenty-five times the median, which means a long
-tail rather than a slow service. Of the 322,344 requests that carry a usable close date,
+154 hours, 26 times
+the median, which means a long tail rather than a slow service. Of the 322,344 requests that carry a usable close date,
 64% closed within a day and 5.6% took more than a
 month.</li>
 <li>Speed is set by what was reported, not by who reports it. NYPD handles
@@ -96,7 +96,7 @@ the repository, so the download script is part of the project rather than a file
 with no usable close date, while 96% of rows claim a closed status.</li>
 <li>90 rows that close before they open.</li>
 <li>395 rows with no usable borough, and a city column written
-63 different ways for a handful of places.</li>
+60 different ways for a handful of places.</li>
 <li>6,897 rows with coordinates missing or outside the city.</li>
 <li>2,835 rows with an invalid or missing zip code.</li>
 </ul>
@@ -192,8 +192,9 @@ and 7.6
 hours at the median, a spread small enough to be explained by the mix of complaint types rather than by
 borough performance. Staten Island is slower at
 14.2 hours on a
-sixth of Brooklyn's volume, so the same inspection capacity covers more distance. The 395 requests with no
-usable borough are left out of the chart and kept in the table.</p>
+sixth of Brooklyn's volume, so the same inspection capacity covers more distance. The
+395 requests with no usable borough are left out of the chart and kept in
+the table.</p>
 <figure><img src="../charts/chart_05_distribution.png" alt="chart_05_distribution.png"><figcaption>Figure 7: Distribution of time to close, log scale.</figcaption></figure>
 
 <h2>7. What I would do with this</h2>
@@ -202,7 +203,7 @@ usable borough are left out of the chart and kept in the table.</p>
 of police work with three weeks of housing work. Split the monthly report into response work and repair
 work, and put the target on each one. The single headline median is why the service looks either excellent
 or terrible depending on the month's mix.</li>
-<li><b>Watch the 5.6% that pass thirty days.</b> At 18,754 requests a
+<li><b>Watch the 5.6% that pass thirty days.</b> At 18,051 requests a
 month, that group is where the reputational cost sits, and it is small enough to inspect case by case
 rather than in aggregate.</li>
 <li><b>Do not spend anything on moving callers to the app.</b> The channel comparison in section 5 is a
@@ -221,7 +222,8 @@ closed after an inspection is not a repair.</li>
 <li>Closed does not mean resolved. The file has no outcome field that separates the two.</li>
 <li>The borough is a location label, not a measure of need: a borough with more requests per person is not
 necessarily worse served.</li>
-<li>The 3.7% of rows without a usable close date are excluded from every duration figure. If those rows are
+<li>The 3.7% of rows without a usable
+close date are excluded from every duration figure. If those rows are
 slow cases that were never closed properly, the medians here are optimistic.</li>
 </ul>
 
